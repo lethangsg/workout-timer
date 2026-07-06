@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>Workout Timer — Interval Training</title>
+  <meta name="description" content="Workout interval timer with voice countdown. HIIT, Tabata, custom workouts for iPhone.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#06060c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Workout Timer">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="no-select">
+  <div class="app">
+
+    <!-- HOME SCREEN -->
+    <div id="screen-home" class="screen">
+      <div class="header">
+        <div class="header__logo">
+          <div class="header__icon">&#9201;</div>
+          <div class="header__title">Workout<span>Timer</span></div>
+        </div>
+        <div class="header__actions">
+          <button class="header__btn header__btn--lang" id="btn-lang">EN</button>
+          <button class="header__btn" id="btn-settings" aria-label="Settings">&#9881;</button>
+        </div>
+      </div>
+
+      <div class="section-title">Quick Start</div>
+      <div class="preset-grid">
+        <div class="preset-card preset-card--hiit" data-preset="hiit" id="preset-hiit">
+          <div class="preset-card__emoji">&#128293;</div>
+          <div class="preset-card__name">HIIT</div>
+          <div class="preset-card__detail">30s on / 10s off<br>8 rounds</div>
+        </div>
+        <div class="preset-card preset-card--tabata" data-preset="tabata" id="preset-tabata">
+          <div class="preset-card__emoji">&#9889;</div>
+          <div class="preset-card__name">Tabata</div>
+          <div class="preset-card__detail">20s on / 10s off<br>8 rounds</div>
+        </div>
+        <div class="preset-card preset-card--emom" data-preset="emom" id="preset-emom">
+          <div class="preset-card__emoji">&#128170;</div>
+          <div class="preset-card__name">EMOM</div>
+          <div class="preset-card__detail">60s on / 0s off<br>10 rounds</div>
+        </div>
+        <div class="preset-card preset-card--custom" data-preset="custom" id="preset-custom">
+          <div class="preset-card__emoji">&#9998;</div>
+          <div class="preset-card__name">Custom</div>
+          <div class="preset-card__detail">Your own<br>interval</div>
+        </div>
+      </div>
+
+      <!-- Exercises Builder -->
+      <div class="config-section">
+        <div class="section-title" data-i18n="exercise">Exercise</div>
+        <div class="config-card">
+          <div id="exercise-list"></div>
+          <button class="add-exercise-btn" id="btn-add-exercise" data-i18n="addExercise">+ Add Exercise</button>
+        </div>
+      </div>
+
+      <!-- Global Config -->
+      <div class="config-section">
+        <div class="section-title">Config</div>
+        <div class="config-card">
+          <div class="config-row">
+            <div class="config-row__label">
+              <div class="config-row__icon config-row__icon--rest">&#128994;</div>
+              <span data-i18n="rest">Rest</span>
+            </div>
+            <div class="config-row__control">
+              <button class="config-btn" data-config-adjust="-1" data-field="restTime">-</button>
+              <span class="config-value" id="config-rest">10s</span>
+              <button class="config-btn" data-config-adjust="1" data-field="restTime">+</button>
+            </div>
+          </div>
+          <div class="config-row">
+            <div class="config-row__label">
+              <div class="config-row__icon config-row__icon--warmup">&#128992;</div>
+              <span data-i18n="warmup">Warm-up</span>
+            </div>
+            <div class="config-row__control">
+              <button class="config-btn" data-config-adjust="-1" data-field="warmup">-</button>
+              <span class="config-value" id="config-warmup">10s</span>
+              <button class="config-btn" data-config-adjust="1" data-field="warmup">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="start-btn" id="btn-start" data-i18n="start">START WORKOUT</button>
+    </div>
+
+    <!-- TIMER SCREEN -->
+    <div id="screen-timer" class="screen timer-screen">
+      <div class="timer-header">
+        <button class="timer-back-btn" id="btn-back" aria-label="Back">&#8592;</button>
+        <div class="timer-workout-name" id="timer-workout-name">HIIT</div>
+        <div class="timer-header__spacer"></div>
+      </div>
+
+      <div class="phase-indicator">
+        <div class="phase-label phase-label--warmup" id="phase-label">GET READY</div>
+      </div>
+      <div class="timer-ex-name" id="timer-ex-name"></div>
+
+      <div class="timer-ring-container">
+        <svg class="timer-ring-svg" viewBox="0 0 280 280">
+          <circle class="timer-ring-bg" cx="140" cy="140" r="125" />
+          <circle class="timer-ring-progress" id="timer-ring-progress" cx="140" cy="140" r="125" />
+        </svg>
+        <div class="timer-ring-center">
+          <div class="timer-countdown" id="timer-countdown">0:10</div>
+          <div class="timer-total" id="timer-total">/ 10s</div>
+        </div>
+      </div>
+
+      <div class="round-counter" id="round-counter"></div>
+
+      <div class="timer-controls">
+        <button class="control-btn control-btn--secondary" id="btn-reset" aria-label="Reset">&#8634;</button>
+        <button class="control-btn control-btn--primary" id="btn-play-pause" aria-label="Pause">&#9208;</button>
+        <button class="control-btn control-btn--secondary" id="btn-skip" aria-label="Skip">&#9197;</button>
+      </div>
+    </div>
+
+    <!-- COMPLETE SCREEN -->
+    <div id="screen-complete" class="screen complete-screen">
+      <div class="complete-emoji">&#127942;</div>
+      <h1 class="complete-title" data-i18n="workoutComplete">Workout Complete!</h1>
+      <p class="complete-subtitle" data-i18n="greatJob">Great job! You crushed it.</p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-rounds">8</div>
+          <div class="stat-label" data-i18n="rounds">Rounds</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-time">5m 20s</div>
+          <div class="stat-label" data-i18n="time">Time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-calories">~48</div>
+          <div class="stat-label" data-i18n="estCal">Est. Cal</div>
+        </div>
+      </div>
+      <div class="complete-actions">
+        <button class="btn-restart" id="btn-restart" data-i18n="restart">RESTART WORKOUT</button>
+        <button class="btn-home" id="btn-home" data-i18n="backHome">Back to Home</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="screen-settings" class="screen settings-screen">
+      <button class="settings-back" id="settings-back">&#8592; Back</button>
+      <div class="settings-title" data-i18n="settings">Settings</div>
+      <div class="config-card">
+        <div class="toggle-row">
+          <div class="toggle-row__label">&#128266; <span data-i18n="sound">Sound Effects</span></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggle-sound" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-row__label">&#128243; <span data-i18n="vibration">Vibration</span></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggle-vibration" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-row__label">&#9200; <span data-i18n="countdown">Countdown Beep (3-2-1)</span></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggle-countdown" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-row__label">&#128483; <span data-i18n="voice">Voice Countdown</span></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggle-voice" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-row__label">&#128227; <span data-i18n="voiceExName">Read exercise name</span></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggle-voice-exname" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-row__label">&#128264; <span data-i18n="voiceCountdown">Voice countdown from</span></div>
+          <div class="config-row__control">
+            <button class="config-btn" data-countdown-adjust="-1">-</button>
+            <span class="config-value" id="voice-countdown-val">10s</span>
+            <button class="config-btn" data-countdown-adjust="1">+</button>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-row__label">&#128338; <span data-i18n="countDir">Count direction</span></div>
+          <button class="count-dir-selector" id="btn-count-dir">↓</button>
+          <span class="count-dir-label" id="count-dir-label">Countdown</span>
+        </div>
+      </div>
+      <div class="config-card" style="margin-top: var(--space-lg);">
+        <div class="toggle-row">
+          <div class="toggle-row__label" style="flex-direction:column;align-items:flex-start;gap:4px;">
+            <span>&#128241; <span data-i18n="install">Install on iPhone</span></span>
+            <span style="font-size:0.8rem;color:var(--text-muted);font-weight:400;" data-i18n="installHint">Open in Safari > Share > Add to Home Screen</span>
+          </div>
+        </div>
+      </div>
+      <div class="config-card about-card" style="margin-top: var(--space-lg); text-align: center;">
+        <div class="about-logo">&#9201;</div>
+        <div class="about-name">Workout<span style="color:var(--accent-cyan);">Timer</span></div>
+        <div class="about-version">v1.0</div>
+        <div class="about-divider"></div>
+        <div class="about-author">Thang Le</div>
+        <div class="about-email"><a href="mailto:lethangsg@gmail.com">lethangsg@gmail.com</a></div>
+      </div>
+    </div>
+
+  </div>
+  <script src="js/app.js"></script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
